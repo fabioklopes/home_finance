@@ -1,0 +1,79 @@
+<%- include('partials/head', { title: 'Contas a Pagar', icon: 'fa-file-invoice-dollar', subtitle: 'Controle de vencimentos e pagamentos' }) %>
+
+<div class="panel-grid panel-grid-form">
+  <div class="panel">
+    <div class="panel-head"><h2><i class="fa-solid fa-plus-circle"></i> Nova conta</h2></div>
+    <div class="panel-body">
+      <form method="POST" action="/contas" class="form-grid">
+        <div class="span-2">
+          <label class="field-label">Descrição</label>
+          <input class="field-input" type="text" name="description" placeholder="Ex: Aluguel" required>
+        </div>
+        <div>
+          <label class="field-label">Categoria</label>
+          <select class="field-input" name="category_id">
+            <option value="">Sem categoria</option>
+            <% categories.forEach(c => { %><option value="<%= c.id %>"><%= c.name %></option><% }) %>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Valor (R$)</label>
+          <input class="field-input" type="number" step="0.01" min="0" name="amount" required>
+        </div>
+        <div>
+          <label class="field-label">Vencimento</label>
+          <input class="field-input" type="date" name="due_date" value="<%= today %>" required>
+        </div>
+        <div>
+          <label class="field-label">Status</label>
+          <select class="field-input" name="status">
+            <option value="pendente">Pendente</option>
+            <option value="pago">Pago</option>
+          </select>
+        </div>
+        <div class="span-2">
+          <label class="field-label">Observações</label>
+          <input class="field-input" type="text" name="notes" placeholder="Opcional">
+        </div>
+        <div class="span-2 form-actions">
+          <button class="btn-neon" type="submit"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2><i class="fa-solid fa-list-check"></i> Contas cadastradas</h2></div>
+    <div class="panel-body panel-body-scroll">
+      <table class="table-neon">
+        <thead><tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th>Status</th><th class="text-end">Valor</th><th class="text-end">Ações</th></tr></thead>
+        <tbody>
+          <% if (items.length === 0) { %>
+            <tr><td colspan="6" class="empty-row">Nenhuma conta cadastrada.</td></tr>
+          <% } %>
+          <% items.forEach(a => { const overdue = a.status==='pendente' && a.due_date < today; %>
+            <tr class="<%= overdue ? 'row-overdue' : '' %>">
+              <td><%= a.due_date.split('-').reverse().join('/') %> <% if(overdue){ %><span class="pill pill-out">vencida</span><% } %></td>
+              <td><div class="fw-600"><%= a.description %></div><% if(a.notes){ %><div class="muted small"><%= a.notes %></div><% } %></td>
+              <td><span class="cat-badge" style="--cat:<%= a.category_color || '#888' %>"><%= a.category_name || '—' %></span></td>
+              <td><span class="pill <%= a.status==='pago'?'pill-in':'pill-warn' %>"><%= a.status %></span></td>
+              <td class="text-end fw-600"><%= fmtBRL(a.amount) %></td>
+              <td class="text-end actions-cell">
+                <% if (a.status === 'pendente') { %>
+                <form method="POST" action="/contas/<%= a.id %>/pagar" style="display:inline">
+                  <button class="btn-icon ok" title="Marcar como pago (gera saída)"><i class="fa-solid fa-check"></i></button>
+                </form>
+                <% } %>
+                <form method="POST" action="/contas/<%= a.id %>/delete" style="display:inline" onsubmit="return confirm('Excluir esta conta?')">
+                  <button class="btn-icon danger" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

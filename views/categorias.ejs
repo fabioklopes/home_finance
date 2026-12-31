@@ -1,0 +1,76 @@
+<%- include('partials/head', { title: 'Categorias', icon: 'fa-tags', subtitle: 'Organize entradas e saídas' }) %>
+
+<div class="panel-grid panel-grid-form">
+  <div class="panel">
+    <div class="panel-head"><h2><i class="fa-solid fa-plus-circle"></i> Nova categoria</h2></div>
+    <div class="panel-body">
+      <form method="POST" action="/categorias" class="form-grid">
+        <div class="span-2">
+          <label class="field-label">Nome</label>
+          <input class="field-input" type="text" name="name" placeholder="Ex: Educação" required>
+        </div>
+        <div>
+          <label class="field-label">Tipo</label>
+          <select class="field-input" name="type">
+            <option value="saida">Saída</option>
+            <option value="entrada">Entrada</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Cor</label>
+          <input class="field-input field-color" type="color" name="color" value="#00f5d4">
+        </div>
+        <div class="span-2">
+          <label class="field-label">Ícone (FontAwesome)</label>
+          <select class="field-input" name="icon">
+            <option value="fa-tag">fa-tag (padrão)</option>
+            <option value="fa-house">fa-house (moradia)</option>
+            <option value="fa-utensils">fa-utensils (alimentação)</option>
+            <option value="fa-car">fa-car (transporte)</option>
+            <option value="fa-heart-pulse">fa-heart-pulse (saúde)</option>
+            <option value="fa-gamepad">fa-gamepad (lazer)</option>
+            <option value="fa-graduation-cap">fa-graduation-cap (educação)</option>
+            <option value="fa-sack-dollar">fa-sack-dollar (salário)</option>
+            <option value="fa-laptop-code">fa-laptop-code (freelance)</option>
+            <option value="fa-piggy-bank">fa-piggy-bank (poupança)</option>
+            <option value="fa-bolt">fa-bolt (energia)</option>
+            <option value="fa-wifi">fa-wifi (internet)</option>
+            <option value="fa-shirt">fa-shirt (vestuário)</option>
+            <option value="fa-gift">fa-gift (presentes)</option>
+          </select>
+        </div>
+        <div class="span-2 form-actions">
+          <button class="btn-neon" type="submit"><i class="fa-solid fa-floppy-disk"></i> Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2><i class="fa-solid fa-layer-group"></i> Categorias existentes</h2></div>
+    <div class="panel-body panel-body-scroll">
+      <table class="table-neon">
+        <thead><tr><th>Categoria</th><th>Tipo</th><th>Cor</th><th class="text-end">Ação</th></tr></thead>
+        <tbody>
+          <% if (items.length === 0) { %>
+            <tr><td colspan="4" class="empty-row">Nenhuma categoria.</td></tr>
+          <% } %>
+          <% items.forEach(c => { %>
+            <tr>
+              <td><span class="cat-badge" style="--cat:<%= c.color %>"><i class="fa-solid <%= c.icon %>"></i> <%= c.name %></span></td>
+              <td><span class="pill <%= c.type==='entrada'?'pill-in':'pill-out' %>"><%= c.type %></span></td>
+              <td><span class="color-dot" style="background:<%= c.color %>"></span> <span class="mono muted"><%= c.color %></span></td>
+              <td class="text-end">
+                <form method="POST" action="/categorias/<%= c.id %>/delete" onsubmit="return confirm('Excluir categoria? Os registros vinculados ficarão sem categoria.')">
+                  <button class="btn-icon danger" title="Excluir"><i class="fa-solid fa-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

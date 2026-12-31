@@ -1,0 +1,103 @@
+<%- include('partials/head', { title: 'Configurações', icon: 'fa-gear', subtitle: 'Administração do sistema e usuários' }) %>
+
+<% if (msg) { %><div class="alert-neon alert-ok-neon"><i class="fa-solid fa-circle-check"></i> <%= msg %></div><% } %>
+<% if (err) { %><div class="alert-neon alert-danger-neon"><i class="fa-solid fa-triangle-exclamation"></i> <%= err %></div><% } %>
+
+<div class="panel-grid panel-grid-2">
+  <div class="panel">
+    <div class="panel-head"><h2><i class="fa-solid fa-sliders"></i> Preferências gerais</h2></div>
+    <div class="panel-body">
+      <form method="POST" action="/config/settings" class="form-grid">
+        <div class="span-2">
+          <label class="field-label">Nome da aplicação</label>
+          <input class="field-input" type="text" name="app_name" value="<%= settings.app_name || 'Home Finance' %>" required>
+        </div>
+        <div>
+          <label class="field-label">Moeda</label>
+          <input class="field-input" type="text" name="currency" value="<%= settings.currency || 'BRL' %>">
+        </div>
+        <div>
+          <label class="field-label">Cor de destaque</label>
+          <input class="field-input field-color" type="color" name="theme_accent" value="<%= settings.theme_accent || '#00f5d4' %>">
+        </div>
+        <div class="span-2 form-actions">
+          <button class="btn-neon" type="submit"><i class="fa-solid fa-floppy-disk"></i> Salvar configurações</button>
+        </div>
+      </form>
+      <div class="mt-4 info-box">
+        <div class="info-box-title"><i class="fa-solid fa-shield-halved"></i> Segurança</div>
+        <ul>
+          <li>Senhas armazenadas com hash <strong>Argon2</strong>.</li>
+          <li>Banco de dados local: <span class="mono">database.db</span> (SQLite).</li>
+          <li>Usuário padrão: <span class="mono">adm</span> / <span class="mono">Adm@1234</span> (altere após primeiro acesso).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h2><i class="fa-solid fa-user-plus"></i> Novo usuário</h2></div>
+    <div class="panel-body">
+      <form method="POST" action="/config/users" class="form-grid">
+        <div class="span-2">
+          <label class="field-label">Nome completo</label>
+          <input class="field-input" type="text" name="name" required>
+        </div>
+        <div>
+          <label class="field-label">Usuário (login)</label>
+          <input class="field-input" type="text" name="username" required>
+        </div>
+        <div>
+          <label class="field-label">Perfil</label>
+          <select class="field-input" name="role">
+            <option value="user">Usuário</option>
+            <option value="admin">Administrador</option>
+          </select>
+        </div>
+        <div class="span-2">
+          <label class="field-label">Senha</label>
+          <input class="field-input" type="password" name="password" minlength="4" required>
+        </div>
+        <div class="span-2 form-actions">
+          <button class="btn-neon" type="submit"><i class="fa-solid fa-user-plus"></i> Criar usuário</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><h2><i class="fa-solid fa-users"></i> Usuários cadastrados</h2></div>
+  <div class="panel-body panel-body-scroll">
+    <table class="table-neon">
+      <thead><tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th>Criado em</th><th>Nova senha</th><th class="text-end">Ação</th></tr></thead>
+      <tbody>
+        <% users.forEach(u => { %>
+          <tr>
+            <td class="fw-600"><i class="fa-solid fa-user-astronaut muted"></i> <%= u.name %></td>
+            <td class="mono"><%= u.username %></td>
+            <td><span class="pill <%= u.role==='admin'?'pill-info':'pill-warn' %>"><%= u.role %></span></td>
+            <td class="muted small"><%= u.created_at %></td>
+            <td>
+              <form method="POST" action="/config/users/<%= u.id %>/password" class="inline-form">
+                <input class="field-input field-input-sm" type="password" name="password" placeholder="Nova senha" minlength="4" required>
+                <button class="btn-icon ok" title="Atualizar senha"><i class="fa-solid fa-key"></i></button>
+              </form>
+            </td>
+            <td class="text-end">
+              <% if (u.id !== user.id) { %>
+              <form method="POST" action="/config/users/<%= u.id %>/delete" onsubmit="return confirm('Remover este usuário?')">
+                <button class="btn-icon danger" title="Remover"><i class="fa-solid fa-trash"></i></button>
+              </form>
+              <% } else { %>
+                <span class="muted small">você</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

@@ -1,0 +1,111 @@
+﻿<%- include('partials/head', { title: 'Dashboard', icon: 'fa-chart-line', subtitle: 'Visão geral das suas finanças' }) %>
+
+<div class="kpi-grid">
+  <a class="kpi-card kpi-cyan kpi-link" href="/transacoes?type=entrada">
+    <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">Entradas (mês)</span>
+      <span class="kpi-value"><%= fmtBRL(totalIn) %></span>
+    </div>
+  </a>
+  <a class="kpi-card kpi-pink kpi-link" href="/transacoes?type=saida">
+    <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">Saídas (mês)</span>
+      <span class="kpi-value"><%= fmtBRL(totalOut) %></span>
+    </div>
+  </a>
+  <a class="kpi-card kpi-lime kpi-link" href="/transacoes">
+    <div class="kpi-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">Saldo (mês)</span>
+      <span class="kpi-value <%= balance < 0 ? 'text-danger-neon' : '' %>"><%= fmtBRL(balance) %></span>
+    </div>
+  </a>
+  <a class="kpi-card kpi-amber kpi-link" href="/contas">
+    <div class="kpi-icon"><i class="fa-solid fa-clock"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">A pagar (pendente)</span>
+      <span class="kpi-value"><%= fmtBRL(pendingPay) %></span>
+    </div>
+  </a>
+  <a class="kpi-card kpi-violet kpi-link" href="/recebimentos">
+    <div class="kpi-icon"><i class="fa-solid fa-sack-dollar"></i></div>
+    <div class="kpi-body">
+      <span class="kpi-label">A receber (pendente)</span>
+      <span class="kpi-value"><%= fmtBRL(pendingIn) %></span>
+    </div>
+  </a>
+</div>
+
+<div class="panel-grid panel-grid-2">
+  <div class="panel">
+    <div class="panel-head">
+      <h2><i class="fa-solid fa-chart-pie"></i> Gastos por categoria (mês)</h2>
+    </div>
+    <div class="panel-body chart-wrap">
+      <canvas id="catChart"></canvas>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2><i class="fa-solid fa-calendar-check"></i> Próximas contas</h2>
+      <a class="btn-mini" href="/contas">Ver todas</a>
+    </div>
+    <div class="panel-body panel-body-scroll">
+      <% if (upcoming.length === 0) { %>
+        <div class="empty-state"><i class="fa-solid fa-circle-check"></i><span>Nenhuma conta pendente</span></div>
+      <% } %>
+      <ul class="list-clean">
+        <% upcoming.forEach(u => { %>
+          <li class="list-row">
+            <div class="list-main">
+              <span class="dot" style="background:<%= u.category_name ? '#00f5d4' : '#888' %>"></span>
+              <div>
+                <div class="list-title"><%= u.description %></div>
+                <div class="list-sub"><%= u.category_name || 'Sem categoria' %> • vence <%= u.due_date.split('-').reverse().join('/') %></div>
+              </div>
+            </div>
+            <div class="list-amount text-danger-neon"><%= fmtBRL(u.amount) %></div>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <h2><i class="fa-solid fa-bolt"></i> Movimentações recentes</h2>
+    <a class="btn-mini" href="/transacoes">Ver todas</a>
+  </div>
+  <div class="panel-body panel-body-scroll">
+    <table class="table-neon">
+      <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Tipo</th><th class="text-end">Valor</th></tr></thead>
+      <tbody>
+        <% if (recent.length === 0) { %>
+          <tr><td colspan="5" class="empty-row">Nenhuma movimentação ainda.</td></tr>
+        <% } %>
+        <% recent.forEach(t => { %>
+          <tr>
+            <td><%= t.date.split('-').reverse().join('/') %></td>
+            <td><%= t.description %></td>
+            <td><span class="cat-badge" style="--cat:<%= t.category_color || '#888' %>"><i class="fa-solid <%= t.category_icon || 'fa-tag' %>"></i> <%= t.category_name || '—' %></span></td>
+            <td><span class="pill <%= t.type==='entrada'?'pill-in':'pill-out' %>"><%= t.type %></span></td>
+            <td class="text-end <%= t.type==='entrada'?'text-ok':'text-danger-neon' %>"><%= t.type==='entrada'?'+':'-' %> <%= fmtBRL(t.amount) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+window.__catData = {
+  labels: <%- JSON.stringify(byCat.map(c=>c.name)) %>,
+  values: <%- JSON.stringify(byCat.map(c=>c.total)) %>,
+  colors: <%- JSON.stringify(byCat.map(c=>c.color)) %>
+};
+</script>
+
+<%- include('partials/foot') %>
